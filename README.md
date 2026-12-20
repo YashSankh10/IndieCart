@@ -12,7 +12,9 @@ From home bakers and handmade artisans to thrift curators, artists, and small-ba
 
 ## ✨ Overview
 
-Independent creators often rely on fragmented social media posts, messaging platforms, and manual order management to run their businesses. This makes product discovery difficult and business operations unnecessarily complicated.
+### Problem Statement
+
+Independent makers often rely on fragmented social channels to showcase products and manage customer interest, while shoppers have no single place to discover and support emerging local brands. IndieCart brings product discovery, storefronts, shopping, and maker tools into one marketplace experience.
 
 IndieCart addresses this gap by bringing together three interconnected experiences:
 
@@ -133,92 +135,56 @@ flowchart TB
 - **Backend:** Provides API endpoints, business logic, authentication, and marketplace operations.
 - **Database:** Stores application data, including users, vendors, products, orders, and related marketplace information.
 - **Authentication:** Uses password hashing and signed tokens to support authenticated application access.
+- **Repository:** `client/` contains the React/Vite frontend, `server/` contains the Express/Socket.IO API, and `docker-compose.yml` at the repository root runs the local review stack.
 
 ---
 
 ## 🏗️ Getting Started
 
-Follow these instructions to run IndieCart locally.
+The repository is `https://github.com/YashSankh10/IndieCart`. No `.env` files or environment templates are committed.
 
 ### Prerequisites
 
-Make sure you have the following installed:
-
-- Node.js
-- npm
-- Docker
-- Docker Compose
-- Git
+For Docker, install Git, Docker, and Docker Compose. For a non-Docker setup, use Node.js 20.19.0 or newer and npm.
 
 ### 1. Clone the Repository
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone https://github.com/YashSankh10/IndieCart.git
 cd IndieCart
 ```
 
-### 2. Configure Environment Variables
-
-Create the required environment files based on the project's configuration.
-
-Example backend `.env`:
-
-```env
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/indiecart
-JWT_SECRET=your_secure_secret
-NODE_ENV=development
-```
-
-Example frontend `.env`:
-
-```env
-VITE_API_URL=http://localhost:5000
-```
-
-**Note:** Environment variable names should match the application's actual configuration. Never commit real credentials, database passwords, or production secrets.
-
-### 3. Run Using Docker Compose
-
-Start the application and its supporting services:
+### 2. Run with Docker Compose
 
 ```bash
 docker compose up --build
 ```
 
-To run in the background:
+Open [http://localhost:8080](http://localhost:8080). Compose builds the frontend and API, starts local MongoDB, and seeds demo data into its named volume. It does not use MongoDB Atlas or require an environment file.
+
+Press `Ctrl+C` to stop the stack, then run `docker compose down` to remove its containers while keeping the demo database. To reset the local demo database, run `docker compose down -v` before starting again; this removes the Compose-managed MongoDB volume and its data.
+
+### 3. Run Without Docker
+
+Start the API from the repository root:
 
 ```bash
-docker compose up --build -d
-```
-
-To stop the application:
-
-```bash
-docker compose down
-```
-
-### 4. Run Without Docker
-
-If you prefer running the services individually, install the dependencies in the frontend and backend directories.
-
-**Backend**
-
-```bash
-cd backend
+cd server
 npm install
 npm run dev
 ```
 
-**Frontend**
+Normal server startup requires `MONGODB_URI`; the in-memory MongoDB is reserved for tests. Configure `MONGODB_URI`, `JWT_ACCESS_SECRET`, and `JWT_REFRESH_SECRET` in your shell or hosting environment. No environment file is needed or committed.
+
+In a second terminal, start the frontend:
 
 ```bash
-cd frontend
+cd client
 npm install
 npm run dev
 ```
 
-Ensure MongoDB is running and the backend environment variables are configured correctly.
+For local development, leave `VITE_API_BASE_URL` unset to use the Vite API and Socket.IO proxies.
 
 ---
 
@@ -235,13 +201,37 @@ IndieCart supports a separated frontend and backend deployment architecture.
 ### Deployment Workflow
 
 1. Push the project to GitHub.
-2. Connect the frontend repository to Vercel.
-3. Configure the frontend API URL.
-4. Deploy the Express backend to a suitable hosting provider.
-5. Provision a MongoDB Atlas database.
-6. Configure production environment variables.
-7. Update CORS settings to allow the deployed frontend origin.
-8. Verify API connectivity and application functionality.
+2. Deploy the `server/` API to a persistent Node.js hosting service.
+3. Configure the API's production environment variables and MongoDB Atlas connection.
+4. Import the repository into Vercel with `client` as the project root.
+5. Set `VITE_API_BASE_URL` in Vercel to the deployed API origin.
+6. Set the API's `CLIENT_URL` to the deployed frontend origin and redeploy the API.
+
+### API service
+
+Configure the API service with `server` as its root directory, `npm install` as its build command, and `npm start` as its start command. Set:
+
+- `NODE_ENV=production`
+- `MONGODB_URI` to the production MongoDB connection string
+- `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` to strong, unique secrets
+- `CLIENT_URL` to the deployed Vercel site origin (comma-separate additional allowed origins)
+
+Keep `SEED_DEMO_DATA` unset or `false` for a production database. Production does not seed demo data unless explicitly enabled. For a demo-only database, enabling seed data also requires a unique `SEED_ADMIN_PASSWORD`; do not seed a database containing real users.
+
+### Vercel frontend
+
+Set the Vercel project root directory to `client`, the build command to `npm run build`, and the output directory to `dist`. Set `VITE_API_BASE_URL` to the API service origin without `/api`; the frontend adds `/api` for REST requests and connects Socket.IO to the same origin. `client/vercel.json` sends client-side routes to the Vite entry point.
+
+The public demo is [indie-cart.vercel.app](https://indie-cart.vercel.app). The frontend is hosted on Vercel; the Express API and MongoDB require separate hosting. Docker Compose is for local review only and does not deploy the API or MongoDB to Vercel.
+
+### Environment variables
+
+No environment files are committed. Configure these values through the shell or the relevant hosting dashboard:
+
+- `MONGODB_URI` — required for normal API runtime
+- `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` — authentication secrets
+- `CLIENT_URL` — allowed frontend origin for the API
+- `VITE_API_BASE_URL` — API origin used by the Vercel frontend; omit for local Vite proxying
 
 ---
 
@@ -279,7 +269,7 @@ The platform is intended for demonstration, evaluation, and further development 
 
 Potential areas for further development include:
 
-- Integration with payment gateways such as Razorpay.
+- A production payment-provider integration, if needed.
 - Real-time order and delivery tracking.
 - Seller verification enhancements.
 - AI-powered product and brand recommendations.
@@ -301,6 +291,16 @@ Instead of competing with independent brands for visibility, the platform gives 
 
 ---
 
+## Code0 Development Activities
+
+The following are my Code0 activities and the independent checks I performed:
+
+1. **Feature planning and development:** I used Code0 to break down Vendor Business Dashboard features into smaller tasks, identify React components, Express API endpoints, and MongoDB models, and streamline implementation within the existing architecture. **Independently verified:** tested product management, vendor workflows, and API integration. **Outcome:** the dashboard work was organized around the existing components, endpoints, and models.
+2. **API debugging and error handling:** I used Code0 to analyze React-to-Express API flows, investigate validation, auth middleware, controllers, and database operations, identify failure points, and improve error handling. **Independently verified:** tested API endpoints with actual requests, inspected server logs, and verified database operations. **Outcome:** failure points were identified and error handling was improved.
+3. **Code review and refactoring:** I used Code0 to identify duplication, unnecessary dependencies, and organization improvements; explore reusability, maintainability, and separation of concerns; and apply changes while preserving existing functionality. **Independently verified:** reviewed modified code, checked affected workflows, and tested for regressions. **Outcome:** the changes focused on organization and maintainability while retaining existing functionality.
+
+---
+
 ## 👨‍💻 Contributing
 
 Contributions, suggestions, and improvements are welcome.
@@ -313,4 +313,8 @@ Contributions, suggestions, and improvements are welcome.
 
 ---
 
-\<p align="center">   \<strong>IndieCart — Discover Independent. Support Local.\</strong>   \<br/>   Built to empower independent creators and India's emerging small-business ecosystem. \</p>
+<p align="center">
+  <strong>IndieCart — Discover Independent. Support Local.</strong>
+  <br />
+  Built to empower independent creators and India's emerging small-business ecosystem.
+</p>
