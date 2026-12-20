@@ -1,0 +1,59 @@
+:root {
+  /* Brand Palette — solid fills only, NO gradients */
+  --pink: #FF4FA3;
+  --orange: #FF7043;
+  --yellow: #E9F45B;
+  --purple: #9B72FF;
+  --cyan: #55DDE0;
+
+  /* Neutrals */
+  --cream: #FAF8F3;
+  --charcoal: #202027;
+  --charcoal-soft: #43434E;
+  --muted: #6C6C78;
+  --grey: #EAE8E4;
+  --grey-strong: #DAD7D0;
+  --white: #FFFFFF;
+  --black: #131317;
+
+  /* Semantic solid tones */
+  --success-bg: #DFF7E8;
+  --success-ink: #165E35;
+  --warning-bg: #FFF1D6;
+  --warning-ink: #7A4B00;
+  --danger-bg: #FFE3E6;
+  --danger-ink: #8E1B28;
+  --info-bg: #E1F8F9;
+  --info-ink: #115E63;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+
+  /* Spacing & Radii */
+  --container-max: 1380px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Liquid Glass Shadows */
+  --shadow-glass:
+    0 8px 32px rgba(30, 20, 40, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  --shadow-glass-strong:
+    0 16px 48px rgba(30, 20, 40, 0.14),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  --shadow-soft: 0 12px 28px rgba(32, 32, 39, 0.07);
+  --shadow-lift: 0 20px 44px rgba(32, 32, 39, 0.13);
+
+  /* Z-layers */
+  --z-nav: 40;
+  --z-dropdown: 50;
+  --z-drawer: 70;
+  --z-modal: 80;
+  --z-toast: 90;
+}

@@ -1,0 +1,16 @@
+# Local credentials are never committed; safe .env.example templates remain tracked.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local dependencies, build output, and deployment metadata.
+node_modules/
+dist/
+.vercel/
+.vite/
+coverage/
+*.log
+.DS_Store
