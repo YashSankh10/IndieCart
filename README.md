@@ -28,6 +28,7 @@ Open [http://localhost:8080](http://localhost:8080). Docker Compose builds the f
 To reset the local demo database, run `docker compose down -v` before starting again; this removes the Compose-managed MongoDB volume and its data.
 
 For running the API without Docker, provide `MONGODB_URI`, `JWT_ACCESS_SECRET`, and `JWT_REFRESH_SECRET` through the shell or your runtime's environment settings. Normal server startup requires `MONGODB_URI`; the in-memory MongoDB is reserved for `NODE_ENV=test`.
+Non-Docker setup requires Node.js 20.19.0 or newer; the Docker images use Node.js 22.
 
 ## Demo Accounts (Seeded Dev Data)
 | Role | Email | Password |

@@ -2,6 +2,9 @@
   "name": "indiecart",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "description": "IndieCart — Discover Independent. Support Local.",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix client install",
