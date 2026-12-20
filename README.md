@@ -17,23 +17,17 @@ Independent makers often rely on fragmented social channels to showcase products
 - **Lucide React** icons consistently.
 - **Asymmetric editorial hero** with vibrant solid blocks (`#FF4FA3`, `#FF7043`, `#E9F45B`, `#9B72FF`, `#55DDE0`) and `#FAF8F3` warm off-white / `#202027` deep charcoal neutrals.
 
-## Quick Start
+## Quick Start (Docker)
 
 ```bash
-# Install dependencies (if needed)
-npm run install:all
-
-# Create a local environment file, then replace the MONGODB_URI placeholder.
-cp server/.env.example server/.env
-
-# Terminal 1 — Backend API (port 5000)
-npm run dev:server
-
-# Terminal 2 — Frontend Vite Dev Server (port 5173)
-npm run dev:client
+docker compose up --build
 ```
 
-For local MongoDB, set `MONGODB_URI=mongodb://127.0.0.1:27017/indiecart`. For MongoDB Atlas, use the cluster connection URI in `server/.env`. Normal server startup requires this variable and fails with a configuration message if it is missing or the database cannot be reached. The in-memory MongoDB is reserved for `NODE_ENV=test`; it is not used as a runtime fallback. Keep `server/.env` untracked, and rotate any database credentials that have been exposed before using their replacements.
+Open [http://localhost:8080](http://localhost:8080). Docker Compose builds the frontend and API, starts a local MongoDB container, and seeds demo data into its named volume. It does not use MongoDB Atlas or require an environment file. Press `Ctrl+C` to stop the stack, then run `docker compose down` to remove its containers while keeping the demo database.
+
+To reset the local demo database, run `docker compose down -v` before starting again; this removes the Compose-managed MongoDB volume and its data.
+
+For running the API without Docker, provide `MONGODB_URI`, `JWT_ACCESS_SECRET`, and `JWT_REFRESH_SECRET` through the shell or your runtime's environment settings. Normal server startup requires `MONGODB_URI`; the in-memory MongoDB is reserved for `NODE_ENV=test`.
 
 ## Demo Accounts (Seeded Dev Data)
 | Role | Email | Password |
@@ -43,10 +37,10 @@ For local MongoDB, set `MONGODB_URI=mongodb://127.0.0.1:27017/indiecart`. For Mo
 | Admin | `admin@indiecart.demo` | `Admin@123` |
 
 ## Integrations & Environment Variables
-Copy `server/.env.example` to `server/.env` and set `MONGODB_URI` to your local MongoDB or Atlas cluster:
-- **MongoDB**: `MONGODB_URI` is required for normal runtime; `mongodb-memory-server` is used only when `NODE_ENV=test`.
+Set runtime configuration through environment variables; no environment files or templates are committed:
+- **MongoDB**: `MONGODB_URI` is required for normal runtime; Docker Compose provides its local MongoDB URI, and `mongodb-memory-server` is used only when `NODE_ENV=test`.
 - **Payments**: Prototype checkout is simulated locally and never contacts a payment provider or charges money; Cash on Delivery is also available.
-- **Cloudinary / Meta Instagram / Redis / Google Maps**: Environment hooks prepared in `server/.env.example`.
+- **Cloudinary / Meta Instagram / Redis / Google Maps**: Optional integrations are configured through the corresponding server environment variables.
 
 ## Hosting
 Deploy the frontend to Vercel and the API to a persistent Node.js host such as Render. The API owns a long-running Express server and Socket.IO connection, so it should not be deployed as a Vercel serverless function.
@@ -63,6 +57,8 @@ Create a web service from this repository with `server` as its root directory, `
 Import the repository into Vercel, set the project root directory to `client`, use `npm run build` as the build command, and `dist` as the output directory. Set `VITE_API_BASE_URL` to the API service origin, for example `https://your-api.example.com` (without `/api`). The frontend adds `/api` for REST requests and connects Socket.IO to the same origin. `client/vercel.json` sends client-side routes to the Vite entry point.
 
 After Vercel assigns the site URL, set that exact origin in the API service's `CLIENT_URL`, then redeploy the API. For local development, leave `VITE_API_BASE_URL` unset to use the existing Vite API and Socket.IO proxies.
+
+Docker Compose is for local review only; it does not deploy the API or MongoDB to Vercel. Production still requires the separate persistent API service and its configured environment variables.
 
 ## Production Build
 ```bash

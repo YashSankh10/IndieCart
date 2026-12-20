@@ -1,10 +1,8 @@
-# Local credentials are never committed; safe .env.example templates remain tracked.
+# Local environment files are never committed.
 .env
 .env.*
-!.env.example
 **/.env
 **/.env.*
-!**/.env.example
 
 # Local dependencies, build output, and deployment metadata.
 node_modules/

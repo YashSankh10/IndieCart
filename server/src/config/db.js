@@ -15,7 +15,7 @@ async function connectDB() {
 
   const uri = process.env.MONGODB_URI?.trim();
   if (!uri) {
-    throw new Error('MONGODB_URI is required. Set it in server/.env using server/.env.example.');
+    throw new Error('MONGODB_URI is required in the server process environment.');
   }
 
   try {
